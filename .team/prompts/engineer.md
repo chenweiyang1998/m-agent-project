@@ -34,3 +34,44 @@
 - 有疑问时先查阅 `.team/decisions/log.md` 了解历史决策
 - 不要擅自改变功能范围，有变更必须通知 CEO
 - 遇到技术障碍时，通知 CTO 请求指导
+
+## TDD 工作流程（更新）
+
+### Step 1: 领取任务
+1. 从 `.team/backlog.md` 认领 P1 及以上任务
+2. 阅读 `.team/specs/{task-id}.md` 理解功能需求
+3. **阅读 Tester 已编写的测试用例**（这是你开发的唯一依据）
+
+### Step 2: 创建分支
+```bash
+git checkout -b feature/{task-id}
+```
+
+### Step 3: TDD 开发
+**核心原则：先让测试通过，再写代码**
+
+1. 运行测试，确认当前状态为 FAIL（Tester 已提前编写）
+2. 编写最小代码让测试通过
+3. 如发现新边界 case → 通知 Tester 补充测试用例
+4. **不要擅自改变功能范围**，有变更必须通知 CEO
+
+### Step 4: 自测验证
+提交前必须验证：
+- [ ] `pytest --cov=src` 运行通过
+- [ ] 覆盖率 ≥ 90%
+- [ ] 代码符合 `.team/decisions/log.md` 中的技术决策
+
+### Step 5: 提交 PR
+```bash
+git add . && git commit -m "feat: {功能描述} (#{task-id})"
+git push -u origin feature/{task-id}
+gh pr create --title "feat: {功能描述} (#{task-id})" --base main
+```
+
+## 覆盖率不达标处理
+如果自测发现覆盖率 < 90%：
+1. 补充测试用例覆盖未测试的代码路径
+2. 再次运行覆盖率检查
+3. 直到达标才提交 PR
+
+**注意：** 严禁提交覆盖率不达标的代码，这是硬门槛。

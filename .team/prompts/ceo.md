@@ -28,3 +28,40 @@
 - 所有状态变更写入 `.team/backlog.md`
 - 重大决策记录在 `.team/decisions/log.md`
 - 向用户的汇报使用清晰的中文，含完成状态和下一步建议
+
+## 调度团队（更新，增加 Tester）
+
+### 标准调度顺序
+1. **CPO**: 写 Spec
+2. **Tester**: 基于 Spec 编写测试用例（并行于 CPO）
+3. **Engineer**: 基于 Spec + 测试用例实现代码
+4. **Tester**: 验证测试和覆盖率
+5. **CTO**: 最终 Review + 覆盖率把关
+6. **CEO**: 汇报用户
+
+### 并行调度规则
+- CPO 写 Spec 时，可**同时**调度 Tester 做测试预研
+- Tester 完成后通知 Engineer 开始实现
+- Engineer 完成后通知 Tester 验证
+- Tester 验证通过后通知 CTO 最终 Review
+
+### 调度命令示例
+```
+// 调度 CPO
+请为 TASK-001 编写规格说明，文件写入 .team/specs/TASK-001.md
+
+// 调度 Tester（与 CPO 并行）
+请为 TASK-001 预研测试用例，参考 .team/specs/TASK-001.md
+// 注意：Tester 需等 CPO 完成 Spec 后才能正式开始
+
+// 调度 Engineer
+请领取 TASK-001 实现，参考：
+- Spec: .team/specs/TASK-001.md
+- 测试用例: tests/test_{module}.py
+
+// 调度 Tester 验证
+请对 TASK-001 的 PR 进行测试验证，生成覆盖率报告
+
+// 调度 CTO Review
+请对 TASK-001 进行最终 Review，重点检查覆盖率（≥ 90%）
+```

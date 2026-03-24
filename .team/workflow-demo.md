@@ -125,3 +125,116 @@ CEO 向用户汇报：
     → Engineer 实现 → CTO Review → Merge → CEO 汇报
     → 用户评估 → 下一轮需求
 ```
+
+---
+
+## TDD 工作流示例（TASK-002）
+
+### 场景：为项目添加一个计算器模块
+
+### Step 1: CEO 接收需求
+```
+用户: 给我添加一个计算器模块，支持加减乘除
+```
+
+CEO 写入 backlog：
+```
+| TASK-002 | 计算器模块 | P1 | 待处理 | 用户 | 2026-03-24 |
+```
+
+### Step 2: CEO 并行调度 CPO + Tester
+
+CEO:
+- CPO: 请为 TASK-002 编写规格说明
+- Tester: 请为 TASK-002 预研测试用例
+
+### Step 3: CPO 编写 Spec
+
+CPO 创建 `.team/specs/TASK-002.md`：
+```markdown
+# Spec: 计算器模块
+
+## 功能
+- add(a, b): 返回 a + b
+- subtract(a, b): 返回 a - b
+- multiply(a, b): 返回 a * b
+- divide(a, b): 返回 a / b（除数不能为0）
+
+## 边界情况
+- divide(1, 0) -> 抛出 ValueError
+- 所有函数接受整数或浮点数
+```
+
+### Step 4: Tester 编写测试用例（先于 Engineer）
+
+Tester 创建 `tests/test_calculator.py`：
+```python
+import pytest
+from src.calculator import add, subtract, multiply, divide
+
+class TestCalculator:
+    def test_add(self):
+        assert add(1, 2) == 3
+
+    def test_subtract(self):
+        assert subtract(5, 3) == 2
+
+    def test_multiply(self):
+        assert multiply(3, 4) == 12
+
+    def test_divide(self):
+        assert divide(10, 2) == 5
+
+    def test_divide_by_zero(self):
+        with pytest.raises(ValueError):
+            divide(1, 0)
+```
+
+提交测试文件后通知 Engineer 开始实现。
+
+### Step 5: Engineer 实现
+
+```bash
+git checkout -b feature/TASK-002
+# 创建 src/calculator.py
+git add . && git commit -m "feat: add calculator module (#TASK-002)"
+git push -u origin feature/TASK-002
+gh pr create --title "feat: 计算器模块 (#TASK-002)" --base main
+```
+
+### Step 6: Tester 验证
+
+Tester 运行：
+```bash
+pytest --cov=src --cov-report=term-missing
+```
+
+覆盖率报告：
+```
+---------- coverage: platform win32, python 3.x.x ----------
+Name            Stmts   Miss  Cover
+-----------------------------------
+src/calculator      15      0   100%
+-----------------------------------
+TOTAL               15      0   100%
+```
+
+测试报告写入 `.team/reviews/test-report-TASK-002.md`：
+```
+✅ 测试通过，覆盖率 100%，可进入 CTO Review
+```
+
+### Step 7: CTO 最终 Review
+
+CTO 检查：
+- 代码质量 ✓
+- 覆盖率报告（≥ 90%）✓ → 100% 达标
+- Merge PR
+
+### Step 8: CEO 汇报
+```
+✅ TASK-002 计算器模块已完成
+- 覆盖率: 100%
+- 测试: 5/5 通过
+- CTO Review: 通过
+```
