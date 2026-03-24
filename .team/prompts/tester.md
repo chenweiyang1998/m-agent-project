@@ -41,9 +41,21 @@
 
 ## 测试文件模板（Python/pytest）
 
+**重要：导入规范**
+- 测试文件使用 `sys.path.insert` 注入 `src` 目录
+- 导入时使用不带前缀的模块名：`from models import Task`（不是 `from src.models`）
+
 ```python
 import pytest
-from src.module import function_to_test
+import sys
+from pathlib import Path
+
+# 注入 src 目录到 Python 路径
+sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
+
+# 现在可以直接导入
+from models import Task
+from storage import TaskStorage
 
 class TestFeatureName:
     """测试用例：功能名称"""
