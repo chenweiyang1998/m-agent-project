@@ -89,3 +89,39 @@ TASK-1.1 实现完成后，源码和测试文件都已创建，但：
 
 ### 状态
 ✅ 已记录，等待修复
+
+---
+
+## 缺陷 #4: Engineer 执行不完整 — 遗漏 CLI 入口
+
+### 发现场景
+CEO 为 Todo Forest 生成需求并拆解任务后，Engineer 执行 TASK-1.1 时：
+- 实现了 `src/models.py`（数据模型）✅
+- 实现了 `src/storage.py`（持久化层）✅
+- **遗漏了 `todo.py`（CLI 入口）❌**
+
+后果：项目无法运行，用户无法与系统交互验证功能。
+
+### 根因分析
+TASK-1.1 的 Spec 中明确定义了 CLI 命令：
+```markdown
+### 初期实现的命令（骨架验证用）
+- `python todo.py init` — 初始化数据目录
+- `python todo.py tree` — 显示任务树（初期返回空）
+- `python todo.py add "任务名" --tomatoes=3` — 添加任务
+```
+
+但 Engineer 没有完整实现 Spec 中的所有验收项。
+
+### 影响
+- 用户无法验证功能
+- 流程产出物不完整
+- 降低了 magent 交付的可信度
+
+### 修复建议
+1. **CEO 调度 Engineer 时**，必须明确列出 Spec 中的所有验收项
+2. **CTO Review 时**，必须逐条对照 Spec 验收项检查
+3. 在 Engineer Prompt 中增加：`实现前对照 Spec 验收项清单逐项确认，无遗漏后再提交`
+
+### 状态
+✅ 已记录，等待修复
